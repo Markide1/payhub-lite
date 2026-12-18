@@ -19,11 +19,13 @@ class Merchant extends Model
         return 'mer';
     }
 
+    /** @return HasMany<ProviderConnection, $this> */
     public function connections(): HasMany
     {
         return $this->hasMany(ProviderConnection::class);
     }
 
+    /** @return HasMany<Payment, $this> */
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);

@@ -18,6 +18,7 @@ final class StateMachine
 {
     public function transition(Payment $payment, PaymentStatus $to, TransitionContext $ctx): Payment
     {
+        /** @var PaymentStatus $from */
         $from = $payment->status;
         TransitionTable::assertAllowed($from, $to);
         $this->assertActorRules($from, $ctx);

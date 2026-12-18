@@ -26,6 +26,7 @@ class ProviderEvent extends Model
         ];
     }
 
+    /** @return BelongsTo<ProviderConnection, $this> */
     public function connection(): BelongsTo
     {
         return $this->belongsTo(ProviderConnection::class, 'provider_connection_id');

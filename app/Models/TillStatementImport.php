@@ -11,6 +11,7 @@ class TillStatementImport extends Model
 {
     protected $guarded = [];
 
+    /** @return HasMany<TillTransaction, $this> */
     public function transactions(): HasMany
     {
         return $this->hasMany(TillTransaction::class);

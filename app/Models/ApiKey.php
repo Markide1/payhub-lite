@@ -29,6 +29,7 @@ class ApiKey extends Model
         return $this->revoked_at === null;
     }
 
+    /** @return BelongsTo<Merchant, $this> */
     public function merchant(): BelongsTo
     {
         return $this->belongsTo(Merchant::class);

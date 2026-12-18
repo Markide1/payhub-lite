@@ -22,6 +22,7 @@ class PaymentEvent extends Model
         return ['actor_type' => ActorType::class, 'data' => 'array', 'created_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<Payment, $this> */
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);

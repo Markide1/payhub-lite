@@ -35,6 +35,7 @@ class PaymentAttempt extends Model
         return 'att';
     }
 
+    /** @return BelongsTo<Payment, $this> */
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);

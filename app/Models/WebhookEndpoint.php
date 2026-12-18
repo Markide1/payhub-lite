@@ -19,6 +19,7 @@ class WebhookEndpoint extends Model
         return ['mode' => Mode::class, 'secret' => 'encrypted', 'enabled' => 'boolean', 'events' => 'array'];
     }
 
+    /** @return HasMany<WebhookDelivery, $this> */
     public function deliveries(): HasMany
     {
         return $this->hasMany(WebhookDelivery::class);

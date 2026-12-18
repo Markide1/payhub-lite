@@ -22,6 +22,7 @@ final readonly class TransitionContext
         return new self(ActorType::System, null, $reason, $attemptId);
     }
 
+    /** @param array<string, mixed> $data */
     public static function provider(?int $attemptId = null, array $data = []): self
     {
         return new self(ActorType::Provider, null, null, $attemptId, $data);
