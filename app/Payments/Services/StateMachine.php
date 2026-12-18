@@ -9,6 +9,7 @@ use App\Models\PaymentEvent;
 use App\Payments\Data\TransitionContext;
 use App\Payments\Enums\ActorType;
 use App\Payments\Enums\PaymentStatus;
+use App\Payments\Events\PaymentStatusChanged;
 use App\Payments\Exceptions\ConcurrentTransition;
 use App\Payments\Exceptions\ReasonRequired;
 use Illuminate\Support\Facades\DB;
@@ -50,7 +51,11 @@ final class StateMachine
                 'data' => array_filter(['reason' => $ctx->reason] + $ctx->data, fn ($v) => $v !== null),
             ]);
 
-            return $payment->refresh();
+            $payment->refresh();
+            // Listeners (merchant webhooks) run inside this transaction, so they commit or roll back with it.
+            event(new PaymentStatusChanged($payment, $from, $to));
+
+            return $payment;
         });
     }
 

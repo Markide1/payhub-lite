@@ -59,6 +59,10 @@ Provider hooks:
 }
 ```
 
+### API key scopes
+
+`payments:read` (GET) and `payments:write` (POST, cancel). A key with no scopes set has both.
+
 ### Errors
 
 `{"error": {"code": "validation_failed", "message": "...", "fields": {...}}}`
@@ -68,6 +72,10 @@ Provider hooks:
 | 401 | `unauthenticated` | Missing or bad key |
 | 403 | `forbidden` | Key scope or merchant suspended |
 | 404 | `not_found` | Also used for objects in another merchant or mode |
+| 404 | `connection_not_found` | Connection does not belong to this key's merchant and mode |
+| 403 | `live_mode_disabled` | Live payments are switched off |
+| 403 | `merchant_suspended` | Merchant is suspended |
+| 422 | `connection_unavailable` | Connection is disabled, or not verified in live mode |
 | 409 | `idempotency_conflict` | Same key, different body |
 | 409 | `invalid_state` | Transition not allowed |
 | 422 | `validation_failed` | Bad input |
@@ -129,7 +137,7 @@ Merchant must verify the signature, reject timestamps older than 5 minutes, and 
 Delivery rules:
 
 - Success is any `2xx` within 10 seconds.
-- Retry schedule: 1, 5, 15, 60 minutes, 6 hours, 24 hours, 24 hours, 24 hours (8 attempts) then `dead`.
+- Retry schedule: eight attempts in total, including the first. Delays after each failure: 1, 5, 15, 60 minutes, 6 hours, 24 hours, 24 hours. A failed eighth attempt makes the delivery `dead`.
 - Only public HTTPS URLs. Resolve the host at save time and again at delivery; block private, loopback, link-local and metadata ranges; do not follow redirects.
 - Operator can replay a delivery from the panel.
 - Webhooks are a notification. Merchants should also be able to fetch `GET /payments/{id}`.
@@ -138,7 +146,7 @@ Delivery rules:
 
 | Route | Limit |
 |---|---|
-| API (per key) | 60 per minute |
+| API | 60 per minute per key and 120 per minute per IP |
 | `/pay/*/stk` | 3 per payment, 3 per phone per 10 min, 20 per IP per hour |
 | `/pay/*/claim` | 3 per payment, 10 per IP per hour |
 | Hooks | 300 per minute per connection (never reject valid provider calls for being busy; queue them) |

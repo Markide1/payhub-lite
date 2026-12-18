@@ -17,7 +17,9 @@ Refunds are not modelled in Lite. Refund in the provider dashboard and record a 
 
 ## Attempt statuses
 
-`INITIATED`, `PENDING_PAYER`, `SUCCEEDED`, `FAILED`, `TIMED_OUT`, `CANCELLED_BY_PAYER`, `CLAIMED` (manual Till), `MATCHED`.
+`INITIATED`, `PENDING_PAYER`, `SUCCEEDED`, `FAILED`, `TIMED_OUT`, `CANCELLED_BY_PAYER`, `CLAIMED` (manual Till), `MATCHED`, `REVIEW` (provider evidence exists but automation will not act on it: amount mismatch, late payment, duplicate success).
+
+Terminal for automated processing: `SUCCEEDED`, `FAILED`, `TIMED_OUT`, `CANCELLED_BY_PAYER`, `MATCHED`, `REVIEW`. A repeated provider event for a terminal attempt changes nothing.
 
 ## Allowed payment transitions
 
@@ -31,6 +33,7 @@ Refunds are not modelled in Lite. Refund in the provider dashboard and record a 
 | PENDING | FAILED | Verified provider failure, or STK timeout confirmed by query |
 | PENDING | REQUIRES_REVIEW | Callback and provider query disagree, or verified amount differs |
 | FAILED | PENDING | New attempt started before expiry |
+| FAILED, EXPIRED, CANCELLED | REQUIRES_REVIEW | Provider or statement evidence of money arrives after the payment closed |
 | AWAITING_RECONCILIATION | SUCCEEDED | Statement row matched exactly |
 | AWAITING_RECONCILIATION | REQUIRES_REVIEW | Ambiguous or amount mismatch |
 | REQUIRES_REVIEW | SUCCEEDED, FAILED, CANCELLED | Operator decision, with reason and audit entry |

@@ -10,17 +10,22 @@ use App\Payments\Exceptions\InvalidTransition;
 /** The single source of truth for allowed payment transitions. Mirrors docs/04. */
 final class TransitionTable
 {
-    /** @return list<S> */
+    /**
+     * Evidence of money arriving after a payment was closed (failed, expired, cancelled)
+     * always goes to REQUIRES_REVIEW. Nothing closed ever succeeds directly.
+     *
+     * @return list<S>
+     */
     public static function allowedFrom(S $from): array
     {
         return match ($from) {
             S::Created => [S::Pending, S::AwaitingReconciliation, S::Cancelled, S::Expired],
             S::Pending => [S::Succeeded, S::Failed, S::Cancelled, S::Expired, S::RequiresReview],
-            S::Failed => [S::Pending, S::Cancelled, S::Expired],
+            S::Failed => [S::Pending, S::Cancelled, S::Expired, S::RequiresReview],
             S::AwaitingReconciliation => [S::Succeeded, S::RequiresReview, S::Expired],
             S::RequiresReview => [S::Succeeded, S::Failed, S::Cancelled],
-            S::Expired => [S::RequiresReview],
-            S::Succeeded, S::Cancelled => [],
+            S::Expired, S::Cancelled => [S::RequiresReview],
+            S::Succeeded => [],
         };
     }
 

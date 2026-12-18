@@ -19,6 +19,7 @@ Laravel default. Operators only. Add `role` (`operator`) and `mfa` fields as req
 | name | varchar(120) | |
 | status | enum(`active`,`suspended`) | Suspended merchants cannot create payments |
 | contact_email | varchar(190) | Receives notifications |
+| allowed_return_hosts | json null | Hosts a payment's `return_url` may use (exact match, https only). Empty means no return URL is accepted |
 | created_at, updated_at | timestamp | |
 
 ### provider_connections

@@ -8,12 +8,12 @@ it('matches the documented transition table exactly', function () {
     $expected = [
         'CREATED' => ['PENDING', 'AWAITING_RECONCILIATION', 'CANCELLED', 'EXPIRED'],
         'PENDING' => ['SUCCEEDED', 'FAILED', 'CANCELLED', 'EXPIRED', 'REQUIRES_REVIEW'],
-        'FAILED' => ['PENDING', 'CANCELLED', 'EXPIRED'],
+        'FAILED' => ['PENDING', 'CANCELLED', 'EXPIRED', 'REQUIRES_REVIEW'],
         'AWAITING_RECONCILIATION' => ['SUCCEEDED', 'REQUIRES_REVIEW', 'EXPIRED'],
         'REQUIRES_REVIEW' => ['SUCCEEDED', 'FAILED', 'CANCELLED'],
         'EXPIRED' => ['REQUIRES_REVIEW'],
+        'CANCELLED' => ['REQUIRES_REVIEW'],
         'SUCCEEDED' => [],
-        'CANCELLED' => [],
     ];
     foreach (S::cases() as $from) {
         foreach (S::cases() as $to) {
@@ -23,8 +23,11 @@ it('matches the documented transition table exactly', function () {
     }
 });
 
-it('never auto-succeeds an expired payment', function () {
-    expect(TransitionTable::isAllowed(S::Expired, S::Succeeded))->toBeFalse();
+it('never lets a closed payment succeed directly', function () {
+    foreach ([S::Expired, S::Cancelled, S::Failed] as $closed) {
+        expect(TransitionTable::isAllowed($closed, S::Succeeded))->toBeFalse();
+        expect(TransitionTable::isAllowed($closed, S::RequiresReview))->toBeTrue();
+    }
 });
 
 it('throws on a forbidden transition', function () {

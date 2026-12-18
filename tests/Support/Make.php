@@ -2,13 +2,20 @@
 
 namespace Tests\Support;
 
+use App\Models\ApiKey;
 use App\Models\Merchant;
 use App\Models\Payment;
 use App\Models\PaymentAttempt;
 use App\Models\ProviderConnection;
+use App\Models\WebhookEndpoint;
+use App\Payments\Data\TransitionContext;
+use App\Payments\Enums\AttemptStatus;
 use App\Payments\Enums\Channel;
 use App\Payments\Enums\Mode;
+use App\Payments\Enums\PaymentStatus;
 use App\Payments\Enums\Provider;
+use App\Payments\Services\ApiKeyGenerator;
+use App\Payments\Services\StateMachine;
 
 /** Small factory helpers for tests. */
 final class Make
@@ -47,5 +54,36 @@ final class Make
             'payment_id' => $p->id, 'provider_connection_id' => $p->provider_connection_id,
             'channel' => Channel::TillManual, 'amount_minor' => $p->amount_minor,
         ])->refresh();
+    }
+
+    /** A payment already moved to PENDING with one attempt waiting for the payer. */
+    public static function pendingAttempt(?Payment $payment = null): PaymentAttempt
+    {
+        $payment ??= self::payment(self::connection(self::merchant()));
+        if ($payment->status === PaymentStatus::Created) {
+            (new StateMachine)->transition($payment, PaymentStatus::Pending, TransitionContext::system());
+        }
+
+        return self::attempt($payment->refresh(), ['status' => AttemptStatus::PendingPayer]);
+    }
+
+    /** Creates an API key and returns the plain key (shown once, as in production). */
+    public static function apiKey(Merchant $m, Mode $mode = Mode::Test, ?array $scopes = null): string
+    {
+        $k = ApiKeyGenerator::generate($mode);
+        ApiKey::create([
+            'merchant_id' => $m->id, 'mode' => $mode, 'name' => 'test key',
+            'prefix' => $k['prefix'], 'key_hash' => $k['hash'], 'scopes' => $scopes,
+        ]);
+
+        return $k['key'];
+    }
+
+    public static function endpoint(Merchant $m, array $o = []): WebhookEndpoint
+    {
+        return WebhookEndpoint::create($o + [
+            'merchant_id' => $m->id, 'mode' => Mode::Test, 'url' => 'https://hooks.example.test/payhub',
+            'secret' => 'whsec_test_secret', 'enabled' => true,
+        ]);
     }
 }

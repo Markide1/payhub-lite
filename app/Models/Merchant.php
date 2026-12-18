@@ -14,6 +14,11 @@ class Merchant extends Model
 
     protected $guarded = [];
 
+    protected function casts(): array
+    {
+        return ['allowed_return_hosts' => 'array'];
+    }
+
     public static function publicIdPrefix(): string
     {
         return 'mer';
