@@ -10,7 +10,7 @@
 | `REQUIRES_REVIEW` | Evidence is ambiguous or mismatched; operator must decide | No |
 | `SUCCEEDED` | Provider-confirmed, amount verified | Yes |
 | `FAILED` | Last attempt failed and the payment will not be retried automatically | No (can retry until expiry) |
-| `EXPIRED` | Passed `expires_at` with no success | Yes |
+| `EXPIRED` | Passed `expires_at` with no success | Only to `REQUIRES_REVIEW` (late payment) |
 | `CANCELLED` | Cancelled by merchant or operator before success | Yes |
 
 Refunds are not modelled in Lite. Refund in the provider dashboard and record a note.
@@ -29,11 +29,12 @@ Refunds are not modelled in Lite. Refund in the provider dashboard and record a 
 | CREATED, PENDING, FAILED, AWAITING_RECONCILIATION | EXPIRED | `expires_at` reached and no provider evidence (see late payments) |
 | PENDING | SUCCEEDED | Verified provider success |
 | PENDING | FAILED | Verified provider failure, or STK timeout confirmed by query |
+| PENDING | REQUIRES_REVIEW | Callback and provider query disagree, or verified amount differs |
 | FAILED | PENDING | New attempt started before expiry |
 | AWAITING_RECONCILIATION | SUCCEEDED | Statement row matched exactly |
 | AWAITING_RECONCILIATION | REQUIRES_REVIEW | Ambiguous or amount mismatch |
 | REQUIRES_REVIEW | SUCCEEDED, FAILED, CANCELLED | Operator decision, with reason and audit entry |
-| EXPIRED | SUCCEEDED | Late payment confirmed by provider evidence (operator-approved, see below) |
+| EXPIRED | REQUIRES_REVIEW | Provider or statement evidence of a late payment appears. An operator then resolves it |
 
 Anything not in this table is rejected and logged.
 

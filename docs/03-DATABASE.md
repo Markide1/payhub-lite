@@ -36,7 +36,7 @@ Laravel default. Operators only. Add `role` (`operator`) and `mfa` fields as req
 | verified_at | timestamp null | Set after a successful test call |
 | key_version | smallint default 1 | Bump after rotating `APP_KEY` |
 
-Constraints: unique `(id, mode)` (target of composite foreign keys), unique `(merchant_id, provider, mode, label)`.
+Constraints: unique `(id, merchant_id, mode)` (target of composite foreign keys, so a payment's connection must belong to the same merchant and mode), unique `(merchant_id, provider, mode, label)`.
 
 ### api_keys
 `id`, `merchant_id`, `mode`, `name`, `prefix` (first 8 chars, indexed), `key_hash` (SHA-256 of the full key, unique), `scopes` (json), `last_used_at`, `revoked_at`. The full key is shown once at creation.
@@ -47,7 +47,7 @@ Constraints: unique `(id, mode)` (target of composite foreign keys), unique `(me
 | id, public_id | | `pay_...` |
 | merchant_id | FK | |
 | mode | enum | |
-| provider_connection_id | FK | Composite FK `(provider_connection_id, mode)` references `provider_connections(id, mode)` |
+| provider_connection_id | FK | Composite FK `(provider_connection_id, merchant_id, mode)` references `provider_connections(id, merchant_id, mode)` |
 | amount_minor | bigint unsigned | Check `> 0` |
 | currency | char(3) | `KES` |
 | status | varchar(30) | See state machine |
@@ -55,7 +55,7 @@ Constraints: unique `(id, mode)` (target of composite foreign keys), unique `(me
 | description | varchar(190) null | |
 | payer_name, payer_email | varchar null | |
 | payer_phone | varchar(15) null | Normalised `2547XXXXXXXX` / `2541XXXXXXXX` |
-| payer_phone_hash | char(64) null | HMAC of phone, used for matching without exposing the number |
+| payer_phone_hash | char(64) null | HMAC-SHA256 of the normalised phone using `PAYHUB_PHONE_HASH_KEY` (separate from `APP_KEY`) |
 | idempotency_key | varchar(100) null | |
 | request_fingerprint | char(64) null | SHA-256 of canonical request body |
 | return_url | varchar(500) null | Must match merchant allowlist |
@@ -64,7 +64,7 @@ Constraints: unique `(id, mode)` (target of composite foreign keys), unique `(me
 | succeeded_at | timestamp null | |
 | created_at, updated_at | | |
 
-Constraints: unique `(merchant_id, mode, idempotency_key)`; unique `(merchant_id, mode, merchant_reference)` when the merchant asks for it; index `(status, expires_at)`; index `(provider_connection_id, status)`.
+Constraints: unique `(merchant_id, mode, idempotency_key)` (many NULL keys allowed); plain index `(merchant_id, mode, merchant_reference)` (make it unique later only if a merchant needs it); CHECK `amount_minor > 0`; index `(status, expires_at)`; index `(provider_connection_id, status)`.
 
 ### payment_attempts
 | Column | Type | Notes |
@@ -87,6 +87,8 @@ Constraints:
 - unique `(provider_connection_id, provider_reference)`
 - unique `(provider_connection_id, receipt_reference)`
 - unique `success_lock` (MySQL allows many NULLs, so this enforces **one succeeded attempt per payment** without partial indexes)
+- CHECK `success_lock IS NULL OR success_lock = payment_id`
+- CHECK `amount_minor > 0`
 
 ### provider_events (inbox)
 `id`, `provider_connection_id`, `provider`, `event_type`, `dedupe_key` char(64), `signature_valid` bool, `raw_body` longtext, `headers` json (redacted), `status` (`received`,`processing`,`processed`,`ignored`,`failed`), `error` text null, `received_at`, `processed_at`. Unique `(provider_connection_id, dedupe_key)`.
@@ -116,7 +118,7 @@ Dedupe key: provider event id if present, otherwise `sha256(event_type + provide
 
 ## Rules that must be enforced in code and tests
 
-1. A payment's `mode` equals its connection's `mode` (composite FK).
+1. A payment's `mode` and `merchant_id` equal its connection's (composite FK, verified on MySQL 8.0).
 2. Attempt amount equals payment amount.
 3. `amount_minor` for M-PESA channels is a multiple of 100 [S: STK amounts are whole shillings].
 4. Status changes only through `StateMachine`.

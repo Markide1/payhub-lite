@@ -75,7 +75,7 @@ php artisan test
 
 ## 7. Generate the application skeleton (no logic yet)
 
-Run these once, then fill them in following `03-DATABASE.md`.
+> Milestone M2a (`docs/milestones/M2a.md`) already ships the models, migrations and enums. If you apply M2a, **skip the `make:model` lines below** and run only the `mkdir` and `make:filament-resource` lines. If you already ran `make:model`, delete the generated `app/Models/*.php` (except `User.php`), `database/factories/*` (except `UserFactory.php`) and the generated `*_create_*_table.php` migrations before applying M2a.
 
 ```bash
 php artisan make:model Merchant -mf

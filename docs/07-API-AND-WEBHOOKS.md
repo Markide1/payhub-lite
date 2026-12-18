@@ -36,7 +36,7 @@ Provider hooks:
   "currency": "KES",
   "merchant_reference": "INV-1001",
   "description": "Website maintenance, January",
-  "connection": "pc_01J...",
+  "connection": "pcn_01j...",
   "payer": { "name": "Jane Doe", "email": "jane@example.com", "phone": "0712345678" },
   "return_url": "https://client.example/thanks",
   "metadata": { "project": "site-a" }
