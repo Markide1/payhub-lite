@@ -63,7 +63,7 @@ final class UrlGuard
         }
         foreach (self::BLOCKED as $cidr) {
             [$net, $bits] = explode('/', $cidr);
-            $mask = $bits === '0' ? 0 : (-1 << (32 - (int) $bits)) & 0xFFFFFFFF;
+            $mask = (-1 << (32 - (int) $bits)) & 0xFFFFFFFF;
             if (($long & $mask) === (ip2long($net) & $mask)) {
                 return false;
             }

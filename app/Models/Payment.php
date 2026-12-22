@@ -10,12 +10,15 @@ use App\Payments\Enums\PaymentStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Status is written only by App\Payments\Services\StateMachine.
  *
  * @property PaymentStatus $status
  * @property Mode $mode
+ * @property Carbon $expires_at
+ * @property Carbon|null $succeeded_at
  */
 class Payment extends Model
 {

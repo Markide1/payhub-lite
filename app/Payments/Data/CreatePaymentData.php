@@ -39,7 +39,11 @@ final readonly class CreatePaymentData
         );
     }
 
-    /** Canonical form used for the idempotency fingerprint. @return array<string, mixed> */
+    /**
+     * Canonical form used for the idempotency fingerprint.
+     *
+     * @return array<string, mixed>
+     */
     public function canonical(): array
     {
         return [

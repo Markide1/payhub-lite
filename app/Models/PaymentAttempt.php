@@ -10,6 +10,11 @@ use App\Payments\Enums\Channel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property AttemptStatus $status
+ * @property Channel $channel
+ * @property array<string, mixed>|null $raw_response
+ */
 class PaymentAttempt extends Model
 {
     use HasPublicId;
@@ -39,5 +44,11 @@ class PaymentAttempt extends Model
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class);
+    }
+
+    /** @return BelongsTo<ProviderConnection, $this> */
+    public function connection(): BelongsTo
+    {
+        return $this->belongsTo(ProviderConnection::class, 'provider_connection_id');
     }
 }

@@ -8,6 +8,9 @@ use App\Models\Concerns\HasPublicId;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property list<string>|null $allowed_return_hosts
+ */
 class Merchant extends Model
 {
     use HasPublicId;

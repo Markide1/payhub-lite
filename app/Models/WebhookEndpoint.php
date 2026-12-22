@@ -8,6 +8,10 @@ use App\Payments\Enums\Mode;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property Mode $mode
+ * @property list<string>|null $events
+ */
 class WebhookEndpoint extends Model
 {
     protected $guarded = [];

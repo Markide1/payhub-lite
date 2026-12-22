@@ -10,6 +10,11 @@ use App\Payments\Enums\Provider;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property Mode $mode
+ * @property Provider $provider
+ * @property array<string, mixed>|null $credentials
+ */
 class ProviderConnection extends Model
 {
     use HasPublicId;
