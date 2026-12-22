@@ -37,6 +37,7 @@ final class ApplyProviderResult
             return match ($result->status) {
                 AttemptStatus::Succeeded => $this->success($payment, $attempt, $result),
                 AttemptStatus::PendingPayer => $this->pending($payment, $attempt, $result),
+                AttemptStatus::Review => $this->review($payment, $attempt, $result, (string) ($result->raw['reason'] ?? 'provider_review')),
                 default => $this->failure($payment, $attempt, $result),
             };
         });
@@ -78,7 +79,7 @@ final class ApplyProviderResult
 
     private function pending(Payment $payment, PaymentAttempt $attempt, GatewayResult $r): ApplyOutcome
     {
-        $attempt->update(['raw_response' => $this->raw($attempt, $r), 'status' => AttemptStatus::PendingPayer]);
+        $attempt->update(['raw_response' => $this->raw($attempt, $r), 'verified_at' => now(), 'status' => AttemptStatus::PendingPayer]);
         if ($payment->status === S::Created) {
             $this->machine->transition($payment, S::Pending, TransitionContext::provider($attempt->id));
         }

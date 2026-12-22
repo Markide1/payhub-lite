@@ -19,6 +19,8 @@ Pay page and public routes (no API key):
 | GET | `/pay/{payment_public_id}` | Hosted page |
 | POST | `/pay/{payment_public_id}/stk` | Request an STK prompt |
 | POST | `/pay/{payment_public_id}/claim` | Submit a Till receipt code |
+| POST | `/pay/{payment_public_id}/checkout` | Start Paystack hosted checkout, then redirect (303) to Paystack |
+| GET | `/pay/{payment_public_id}/return` | Where Paystack sends the payer back. Ignores the query string and asks Paystack instead |
 | GET | `/pay/{payment_public_id}/status` | JSON status for page polling |
 
 Provider hooks:

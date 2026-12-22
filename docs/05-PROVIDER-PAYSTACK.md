@@ -65,3 +65,31 @@ Each merchant must paste the webhook URL into their own Paystack dashboard. Add 
 - Network error on initialize: attempt stays `INITIATED`; retry up to 2 times with the same reference only if Paystack documents safe retries for that endpoint, otherwise create a new attempt.
 - Paystack 4xx: fail the attempt, show a generic message, store the provider message in `raw_response`.
 - Paystack 5xx or timeout on verify: keep `PENDING`, retry via `payments:reconcile`.
+
+## M4 implementation notes
+
+Built in milestone M4 (`docs/milestones/M4.md`): hosted checkout, connection-scoped hook, inbox processing, verify, reconciliation. The STK push through the Charge API (Phase B above) is not built yet.
+
+Credentials are stored on the connection as `{"secret_key": "sk_...", "webhook_signing_secret": "whsec_..." }`. The signing secret is optional. A hook is accepted if either the legacy header (`X-Paystack-Signature`, HMAC-SHA512 of the raw body with the secret key) or the timestamped header (`Paystack-Signature`, format assumed) is valid.
+
+### Assumptions that live in one place each
+
+| Assumption | Where | How to change it |
+|---|---|---|
+| Paystack amount equals Payhub minor units (factor 1) | `PAYHUB_PAYSTACK_AMOUNT_FACTOR` | Set to 100 if a KES 1,500.00 test payment shows as KES 15.00 on Paystack |
+| Timestamped header is `t=<unix>,v1=<hex>`, HMAC-SHA512 over `t.body` | `PaystackSignature::verifyTimestamped` | Edit that one method after reading the live webhook page |
+| Verify status values: success, failed, abandoned, ongoing, pending, queued, reversed | `PaystackStatusMapper` | Add a row to the match and its test |
+| No stable event id in the payload, so the key is event, reference, status and id | `PaystackEventKey` | Use the real id if one exists |
+| An unknown reference on verify answers HTTP 404 | `PaystackGateway::verify` | Adjust if Paystack answers differently |
+
+### Spike results (fill in, with dates)
+
+| Question | Answer | Date |
+|---|---|---|
+| Amount unit for KES | | |
+| Minimum and maximum amounts per channel | | |
+| Does M-PESA work in test mode in Kenya | | |
+| Exact webhook signature header and format | | |
+| Does the payload carry an event id | | |
+| Webhook source IPs | | |
+| Verify status of an unpaid, freshly initialised transaction | | |

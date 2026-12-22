@@ -57,13 +57,15 @@ Filled in during milestone M1 after the provider spikes. Initial mapping [R]:
 |---|---|
 | Paystack `charge.success`, verified `success` | SUCCEEDED |
 | Paystack `pay_offline` | PENDING_PAYER |
-| Paystack `failed`, `abandoned` | FAILED |
+| Paystack `failed` | FAILED |
+| Paystack `abandoned`, `ongoing`, `pending`, `queued` | PENDING_PAYER (`abandoned` is what a fresh, unpaid checkout reports, so it is never a failure) |
+| Paystack `reversed` | REVIEW |
 | Daraja STK result code `0` | SUCCEEDED (after STK query) |
 | Daraja result code `1032` (cancelled by payer) | CANCELLED_BY_PAYER |
 | Daraja result code `1037` (timeout) | TIMED_OUT |
 | Daraja result code `2001` (wrong PIN), `1` (insufficient funds) | FAILED |
 
-Unknown codes map to `FAILED` with the raw code stored, and raise an operator alert.
+Unknown Paystack statuses map to `PENDING_PAYER` with the raw value stored under `unmapped_status`. Automation never concludes from a status it does not know. Unknown Daraja result codes are handled the same way when Daraja is built.
 
 ## Edge cases
 

@@ -11,6 +11,12 @@ return [
     // KES 150,000 in minor units, until provider limits are confirmed in the M1 spike.
     'max_amount_minor' => (int) env('PAYHUB_MAX_AMOUNT_MINOR', 15000000),
 
+    'paystack' => [
+        'base_url' => env('PAYHUB_PAYSTACK_BASE_URL', 'https://api.paystack.co'),
+        // Paystack amount = Payhub minor units x factor. Confirm in the M1 spike (see docs/05).
+        'amount_factor' => (int) env('PAYHUB_PAYSTACK_AMOUNT_FACTOR', 1),
+    ],
+
     // Separate from APP_KEY. Generate: php -r "echo bin2hex(random_bytes(32));"
     'phone_hash_key' => env('PAYHUB_PHONE_HASH_KEY'),
 ];

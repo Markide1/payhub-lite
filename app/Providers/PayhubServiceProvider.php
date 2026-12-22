@@ -35,14 +35,18 @@ final class PayhubServiceProvider extends ServiceProvider
             Limit::perMinute(120)->by('ip:'.$request->ip()),
             Limit::perMinute(60)->by('token:'.sha1((string) $request->bearerToken())),
         ]);
+        RateLimiter::for('payhub-hooks', fn (Request $request) => Limit::perMinute(240)
+            ->by('hook:'.$request->route('connectionId').':'.$request->ip()));
 
         Route::middleware('api')->prefix('api/v1')->group(base_path('routes/payhub_api.php'));
+        Route::middleware('api')->group(base_path('routes/payhub_hooks.php'));
         Route::middleware('web')->group(base_path('routes/payhub_web.php'));
 
         $this->app->booted(function (): void {
             $schedule = $this->app->make(Schedule::class);
             $schedule->command('payments:expire')->everyMinute()->withoutOverlapping();
             $schedule->command('webhooks:dispatch')->everyMinute()->withoutOverlapping();
+            $schedule->command('payments:reconcile')->everyTwoMinutes()->withoutOverlapping();
         });
     }
 }

@@ -33,4 +33,14 @@ final readonly class GatewayResult
     {
         return new self(AttemptStatus::PendingPayer);
     }
+
+    /**
+     * Provider evidence that automation must not act on. An operator decides.
+     *
+     * @param  array<string, mixed>  $raw
+     */
+    public static function review(string $reason, array $raw = []): self
+    {
+        return new self(AttemptStatus::Review, raw: $raw + ['reason' => $reason]);
+    }
 }
