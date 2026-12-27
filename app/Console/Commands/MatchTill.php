@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\NeedsOperator;
+use App\Console\Commands\Concerns\NeedsReason;
 use App\Models\Payment;
 use App\Models\TillTransaction;
 use App\Payments\Actions\ResolveTillMatch;
@@ -13,7 +14,7 @@ use Illuminate\Console\Command;
 
 final class MatchTill extends Command
 {
-    use NeedsOperator;
+    use NeedsOperator, NeedsReason;
 
     protected $signature = 'till:match {row : statement row id} {payment : payment public id (pay_...)} {--user= : operator user id} {--reason= : why}';
 

@@ -39,7 +39,7 @@ final class DarajaHookController
         $callback = is_array($payload) ? DarajaCallback::parse($payload) : null;
         $ips = (array) config('payhub.daraja.callback_ips');
         $valid = $callback !== null && ($ips === [] || in_array($request->ip(), $ips, true));
-        $key = $valid && $callback !== null
+        $key = $valid
             ? hash('sha256', 'daraja|'.$callback['checkout_request_id'].'|'.$callback['result_code'])
             : hash('sha256', 'invalid:'.Str::uuid());
         try {

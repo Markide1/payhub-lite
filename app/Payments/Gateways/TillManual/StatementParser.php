@@ -73,7 +73,10 @@ final class StatementParser
         );
     }
 
-    /** @param list<string> $cells @param array<string, int> $cols */
+    /**
+     * @param  list<string>  $cells
+     * @param  array<string, int>  $cols
+     */
     private static function cell(array $cells, array $cols, string $key): string
     {
         return isset($cols[$key]) ? ($cells[$cols[$key]] ?? '') : '';

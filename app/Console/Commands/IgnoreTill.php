@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\NeedsOperator;
+use App\Console\Commands\Concerns\NeedsReason;
 use App\Models\TillTransaction;
 use App\Payments\Actions\IgnoreTillRow;
 use App\Payments\Exceptions\RuleViolation;
@@ -12,7 +13,7 @@ use Illuminate\Console\Command;
 
 final class IgnoreTill extends Command
 {
-    use NeedsOperator;
+    use NeedsOperator, NeedsReason;
 
     protected $signature = 'till:ignore {row : statement row id} {--user= : operator user id} {--reason= : why}';
 

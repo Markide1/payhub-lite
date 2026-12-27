@@ -6,7 +6,7 @@ namespace App\Console\Commands\Concerns;
 
 use App\Models\User;
 
-/** Operator actions are always done as a named user and with a written reason, so the audit trail means something. */
+/** Operator actions are always done as a named user, so the audit trail means something. Needs a --user option. */
 trait NeedsOperator
 {
     private function operatorId(): ?int
@@ -19,17 +19,5 @@ trait NeedsOperator
         }
 
         return $id;
-    }
-
-    private function reason(): ?string
-    {
-        $reason = trim((string) $this->option('reason'));
-        if ($reason === '') {
-            $this->error('Pass --reason="why you are doing this".');
-
-            return null;
-        }
-
-        return $reason;
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Console\Commands\Concerns\NeedsOperator;
+use App\Console\Commands\Concerns\NeedsReason;
 use App\Models\Payment;
 use App\Payments\Actions\ResolveReview;
 use App\Payments\Enums\PaymentStatus;
@@ -13,7 +14,7 @@ use Illuminate\Console\Command;
 
 final class ResolvePayment extends Command
 {
-    use NeedsOperator;
+    use NeedsOperator, NeedsReason;
 
     protected $signature = 'payments:resolve {payment : payment public id (pay_...)} {outcome : succeeded, failed or cancelled} {--user= : operator user id} {--reason= : why}';
 

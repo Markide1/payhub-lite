@@ -39,7 +39,7 @@ final class ReviewTill extends Command
             ->when($connection, fn ($q) => $q->where('provider_connection_id', $connection?->id))->with('attempts')->get();
         $this->line('<info>Claims waiting for a statement row</info>');
         $this->table(['Payment', 'KES', 'Receipt claimed', 'Waiting since'], $waiting->map(fn (Payment $p) => [
-            $p->public_id, number_format($p->amount_minor / 100, 2), $p->attempts->first()?->receipt_reference ?? '-', $p->updated_at?->format('Y-m-d H:i') ?? '-',
+            $p->public_id, number_format($p->amount_minor / 100, 2), $p->attempts->pluck('receipt_reference')->filter()->implode(', ') ?: '-', $p->updated_at?->format('Y-m-d H:i') ?? '-',
         ])->all());
 
         $review = Payment::query()->where('status', S::RequiresReview->value)
