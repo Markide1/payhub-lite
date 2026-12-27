@@ -61,9 +61,10 @@ it('uses no floats in payment code', function () {
     expect($offenders)->toBe([]);
 });
 
-it('keeps controllers and Filament classes away from provider gateways', function () {
+it('keeps pay and API controllers and Filament classes away from provider gateways', function () {
+    // Inbound hook controllers are provider-specific by nature (signatures, event keys), so they are exempt.
     $offenders = [];
-    foreach (['app/Http', 'app/Filament'] as $dir) {
+    foreach (['app/Http/Controllers/Api', 'app/Http/Controllers/Pay', 'app/Http/Pay', 'app/Filament'] as $dir) {
         if (! is_dir(base_path($dir))) {
             continue;
         }

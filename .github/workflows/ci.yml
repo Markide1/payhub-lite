@@ -125,10 +125,9 @@ jobs:
           if-no-files-found: ignore
 
   audit:
-    name: Dependency audit (does not block)
+    name: Dependency audit (report only)
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -136,4 +135,7 @@ jobs:
           php-version: "8.3"
           coverage: none
           tools: composer:v2
-      - run: composer audit --no-interaction
+      # Advisories are shown in the log and as a warning, but never fail the run.
+      - name: composer audit
+        continue-on-error: true
+        run: composer audit --no-interaction

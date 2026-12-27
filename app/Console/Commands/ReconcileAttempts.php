@@ -24,7 +24,7 @@ final class ReconcileAttempts extends Command
             ->whereIn('status', [AttemptStatus::Initiated->value, AttemptStatus::PendingPayer->value])
             ->where('created_at', '>', now()->subDay())->where('created_at', '<', now()->subMinute())
             ->where(fn ($q) => $q->whereNull('verified_at')->orWhere('verified_at', '<', now()->subMinutes(2)))
-            ->whereHas('connection', fn ($q) => $q->where('provider', Provider::Paystack->value))
+            ->whereHas('connection', fn ($q) => $q->whereIn('provider', [Provider::Paystack->value, Provider::DarajaStk->value]))
             ->orderBy('id')->limit(200)->get();
 
         $checked = 0;

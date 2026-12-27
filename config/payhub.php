@@ -17,6 +17,22 @@ return [
         'amount_factor' => (int) env('PAYHUB_PAYSTACK_AMOUNT_FACTOR', 1),
     ],
 
+    'daraja' => [
+        'base_url' => [
+            'test' => env('PAYHUB_DARAJA_SANDBOX_URL', 'https://sandbox.safaricom.co.ke'),
+            'live' => env('PAYHUB_DARAJA_LIVE_URL', 'https://api.safaricom.co.ke'),
+        ],
+        // Safaricom source IPs allowed to call the STK callback. Empty means no IP check (the per-attempt token still applies).
+        // Fill in from the Daraja documentation once confirmed. Comma separated in .env.
+        'callback_ips' => array_values(array_filter(array_map('trim', explode(',', (string) env('PAYHUB_DARAJA_CALLBACK_IPS', ''))))),
+    ],
+
+    'till' => [
+        'max_statement_bytes' => (int) env('PAYHUB_TILL_MAX_STATEMENT_BYTES', 5 * 1024 * 1024),
+        'max_statement_rows' => (int) env('PAYHUB_TILL_MAX_STATEMENT_ROWS', 20000),
+        'timezone' => env('PAYHUB_TILL_TIMEZONE', 'Africa/Nairobi'),
+    ],
+
     // Separate from APP_KEY. Generate: php -r "echo bin2hex(random_bytes(32));"
     'phone_hash_key' => env('PAYHUB_PHONE_HASH_KEY'),
 ];

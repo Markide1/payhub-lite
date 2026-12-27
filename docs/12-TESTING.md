@@ -64,3 +64,27 @@ Tools: Pest, Laravel's HTTP and queue fakes, Larastan (level 6 to start), Pint. 
 ## Release gates
 
 All mandatory scenarios pass; Larastan clean; Pint clean; manual sandbox run for each provider; one KES 1 live payment per provider and per merchant; restore drill recorded.
+
+## Run the suite on MySQL, like CI does
+
+`phpunit.xml` defaults to SQLite in memory, which is fast but forgiving: it accepts index names MySQL rejects, and it reports duplicate-key errors with a different code. CI uses MySQL 8.4. Before pushing anything that touches migrations or queries, run once against the Docker database:
+
+```bash
+docker compose up -d
+export DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3307 DB_DATABASE=payhub_lite_test DB_USERNAME=payhub DB_PASSWORD=payhub_secret
+php artisan migrate:fresh --force      # the step that fails first when a migration is MySQL-hostile
+php artisan test
+```
+
+Variables set in the shell override the SQLite lines in `phpunit.xml`. Code that has to work on both drivers should catch `Illuminate\Database\UniqueConstraintViolationException` rather than checking a MySQL error number.
+
+## The architecture suite
+
+`tests/Architecture` holds four rules that scan the source. It must be listed in `phpunit.xml`, otherwise it never runs: `apply-m5.py` adds it, and `php artisan test --testsuite=Architecture` runs it alone.
+
+| Rule | Why |
+|---|---|
+| No file in `app/` over 150 lines | Keeps classes small and reviewable |
+| Payment status is written only by `StateMachine` | One door for every status change |
+| No floating point in `app/Payments` | Money is integers |
+| Pay and API controllers and Filament classes never touch `App\Payments\Gateways` | They call actions. Inbound hook controllers are exempt because verifying a provider's signature is provider specific |

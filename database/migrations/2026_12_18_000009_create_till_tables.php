@@ -39,7 +39,8 @@ return new class extends Migration
             $table->timestamp('decided_at')->nullable();
             $table->timestamps();
 
-            $table->unique(['provider_connection_id', 'receipt_reference']);
+            // Explicit name: the generated one exceeds MySQL's 64 character identifier limit.
+            $table->unique(['provider_connection_id', 'receipt_reference'], 'till_tx_conn_receipt_unique');
             $table->index(['match_status', 'paid_at']);
         });
     }

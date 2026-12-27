@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Webhooks\Inbound;
 
-use App\Models\PaymentAttempt;
 use App\Models\ProviderEvent;
 use App\Payments\Actions\ReconcileAttempt;
 use App\Payments\Exceptions\ProviderUnavailable;
@@ -29,7 +28,7 @@ final class ProcessProviderEvent implements ShouldQueue
         return [60, 300, 900, 3600];
     }
 
-    public function handle(ReconcileAttempt $reconcile): void
+    public function handle(ReconcileAttempt $reconcile, EventAttemptFinder $finder, DarajaCallbackRecorder $recorder): void
     {
         $claimed = ProviderEvent::query()->whereKey($this->eventId)->whereIn('status', ['received', 'failed'])
             ->where('signature_valid', true)->update(['error' => null, 'status' => 'processing']);
@@ -38,12 +37,16 @@ final class ProcessProviderEvent implements ShouldQueue
         }
         $event = ProviderEvent::query()->findOrFail($this->eventId);
         try {
-            $attempt = $this->findAttempt($event);
+            $attempt = $finder->find($event);
             if ($attempt === null) {
-                // Not a charge we started (another product on the same Paystack account, or an event we do not use).
+                // Not a charge we started (another product on the same account, or an event type we do not use).
                 $event->update(['error' => null, 'status' => 'ignored', 'processed_at' => now()]);
 
                 return;
+            }
+            if ($event->provider === 'daraja_stk') {
+                $recorder->record($attempt, $event);
+                $attempt->refresh();
             }
             if ($reconcile->handle($attempt) === null) {
                 throw new ProviderUnavailable('Provider could not be reached; will retry.');
@@ -54,19 +57,6 @@ final class ProcessProviderEvent implements ShouldQueue
 
             throw $e;   // the queue retries with backoff; a failed row can be claimed again
         }
-    }
-
-    private function findAttempt(ProviderEvent $event): ?PaymentAttempt
-    {
-        $payload = json_decode($event->raw_body, true);
-        $data = is_array($payload) && is_array($payload['data'] ?? null) ? $payload['data'] : [];
-        $reference = $data['reference'] ?? null;
-        if (! is_string($reference) || ($payload['event'] ?? null) !== 'charge.success') {
-            return null;
-        }
-
-        return PaymentAttempt::query()->where('provider_connection_id', $event->provider_connection_id)
-            ->where('provider_reference', $reference)->first();
     }
 
     public function failed(Throwable $e): void

@@ -20,7 +20,7 @@ use App\Payments\Services\PhoneHasher;
 use App\Payments\Services\PhoneNormalizer;
 use App\Payments\Services\RequestFingerprint;
 use App\Payments\Services\ReturnUrlPolicy;
-use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Validation\ValidationException;
 
 final class CreatePayment
@@ -35,9 +35,9 @@ final class CreatePayment
         }
         try {
             return new CreatePaymentResult($this->insert($merchant, $mode, $connection, $data, $idempotencyKey, $fingerprint), false);
-        } catch (QueryException $e) {
+        } catch (UniqueConstraintViolationException $e) {
             // Lost a race with a concurrent request carrying the same key: the unique index decided.
-            if (($e->errorInfo[1] ?? null) === 1062 && ($existing = $this->find($merchant, $mode, $idempotencyKey))) {
+            if ($existing = $this->find($merchant, $mode, $idempotencyKey)) {
                 return $this->replay($existing, $fingerprint);
             }
             throw $e;

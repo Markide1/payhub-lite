@@ -79,3 +79,47 @@ Before writing the parser, collect two real exports with phone numbers masked, s
 3. Merchant gives you consumer key, secret and passkey over a secure channel, never email or chat.
 4. Operator enters them in the admin panel. The panel never shows them again.
 5. Run one KES 1 live payment to the merchant's own phone and confirm it appears in the Till statement.
+
+## M5 implementation notes
+
+Built in milestone M5 (`docs/milestones/M5.md`): Daraja STK push to a Till or Paybill, manual Till claims, statement import and matching, and operator commands for decisions.
+
+Daraja credentials are stored on the connection as `{"consumer_key": "...", "consumer_secret": "...", "passkey": "...", "transaction_type": null}`. `shortcode` and `till_number` are plain columns on the connection. `transaction_type` is optional: it defaults to `CustomerBuyGoodsOnline` when a Till number is set and `CustomerPayBillOnline` otherwise.
+
+### How trust works for Daraja
+
+Callbacks are not signed. A callback is accepted only if its URL carries the secret token of one specific attempt (and, if configured, comes from an allowed IP). Even then it is only a hint: the job asks Daraja again with STK Query, and only a successful query can settle the payment. The callback supplies the amount and receipt, because STK Query returns neither. If no callback ever arrives, a successful query settles the payment for the amount that was requested, which the payer cannot change on the prompt, and the receipt stays unknown until the statement shows it.
+
+### Assumptions that live in one place each
+
+| Assumption | Where | How to change it |
+|---|---|---|
+| Sandbox base URL `https://sandbox.safaricom.co.ke`, live `https://api.safaricom.co.ke` | `config/payhub.php`, `PAYHUB_DARAJA_*_URL` | Edit the setting |
+| Token from `GET /oauth/v1/generate?grant_type=client_credentials`, valid about an hour (cached 50 minutes) | `DarajaClient` | One class |
+| Push to `/mpesa/stkpush/v1/processrequest`, query at `/mpesa/stkpushquery/v1/query`, password `base64(shortcode + passkey + timestamp)` in East Africa Time | `DarajaStkGateway`, `DarajaPassword` | One class each |
+| `AccountReference` at most 12 characters, `TransactionDesc` short | `DarajaStkGateway::pushBody` | One method |
+| Result codes: 0 success, 1032 cancelled, 1037 timeout, 4999 still processing, anything else final is a failure | `DarajaStatusMapper` | One match expression and its test |
+| While the payer is deciding, the query answers with an error mentioning "being processed" | `DarajaStatusMapper` | Same |
+| Callback body shape `Body.stkCallback` with `CallbackMetadata.Item` | `DarajaCallback` | One class and its test |
+| Safaricom's callback source IPs | `PAYHUB_DARAJA_CALLBACK_IPS` (empty means no IP check) | Fill in once confirmed |
+| Statement columns and date format | `StatementReader::ALIASES`, `StatementParser::TIME_FORMATS` | Add the spelling you see in a real export |
+
+### Statement matching rules (as built)
+
+1. Receipt code on a payer claim equals a statement row, and the amounts are identical: the payment succeeds.
+2. Same receipt, different amount: the payment goes to review and the row is marked ambiguous.
+3. A row nobody claimed stays unmatched. If two or more open payments fit (same connection and amount, created before the money arrived, phone not contradicting), it is marked ambiguous. Otherwise the operator sees the single suggestion in `till:review`.
+4. Reversals: a reversal row closes the original row if it was unmatched. If the original already settled a payment, the payment stays succeeded and a `till_reversal_detected` event is recorded for the operator.
+5. Rows that are withdrawals, failed or cancelled are skipped. A statement row is imported once per connection and receipt, however many files contain it.
+
+### Spike results for Daraja (fill in, with dates)
+
+| Question | Answer | Date |
+|---|---|---|
+| Which shortcode goes in `BusinessShortCode` for a Till: store number or head office | | |
+| Do `PartyB` and `TransactionType` behave as assumed for a Buy Goods Till | | |
+| Exact result codes seen for cancel, timeout, wrong PIN, insufficient funds | | |
+| What STK Query returns while the payer has not answered | | |
+| Callback source IPs | | |
+| Does a callback URL containing the words mpesa or safaricom really get rejected | | |
+| Real statement export: columns, date format, how reversals appear | | |

@@ -29,8 +29,9 @@ return new class extends Migration
             $table->unsignedBigInteger('success_lock')->nullable()->unique();
             $table->timestamps();
 
-            $table->unique(['provider_connection_id', 'provider_reference']);
-            $table->unique(['provider_connection_id', 'receipt_reference']);
+            // Explicit names: the generated ones exceed MySQL's 64 character identifier limit.
+            $table->unique(['provider_connection_id', 'provider_reference'], 'attempts_conn_provider_ref_unique');
+            $table->unique(['provider_connection_id', 'receipt_reference'], 'attempts_conn_receipt_ref_unique');
         });
 
         DB::statement('ALTER TABLE payment_attempts ADD CONSTRAINT attempts_amount_positive CHECK (amount_minor > 0)');

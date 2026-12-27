@@ -1,0 +1,13 @@
+Account Statement,,,,,,,,
+Organisation,Demo Shop Ltd,,,,,,,
+Till Number,5123456,,,,,,,
+Period,2026-12-01 to 2026-12-21,,,,,,,
+,,,,,,,,
+Receipt No.,Completion Time,Details,Transaction Status,Paid In,Withdrawn,Balance,Other Party Info,Linked Transaction ID
+RLK1AB2CD3,2026-12-20 14:03:11,Customer Payment to Small Business,Completed,"1,500.00",,"25,300.00",254712345678 - JANE DOE,
+RLK2EF4GH5,2026-12-20 14:07:45,Customer Payment to Small Business,Completed,2000.00,,27300.00,2547*****901 - JOHN K,
+RLK3IJ6KL7,2026-12-20 15:30:00,Business Withdrawal,Completed,,5000.00,22300.00,Bank Account,
+RLK4MN8OP9,2026-12-20 16:01:09,Customer Payment to Small Business,Failed,300.00,,22300.00,254799999999 - NO ONE,
+RLK5QR0ST1,2026-12-21 09:15:30,Reversal of transaction RLK2EF4GH5,Completed,,2000.00,20300.00,2547*****901 - JOHN K,RLK2EF4GH5
+,,,,,,,,
+Total,,,,3500.00,7000.00,,,

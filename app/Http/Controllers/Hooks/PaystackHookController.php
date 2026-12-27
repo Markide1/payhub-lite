@@ -10,7 +10,7 @@ use App\Payments\Enums\Provider;
 use App\Payments\Gateways\Paystack\PaystackEventKey;
 use App\Payments\Gateways\Paystack\PaystackSignature;
 use App\Webhooks\Inbound\ProcessProviderEvent;
-use Illuminate\Database\QueryException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
@@ -42,11 +42,9 @@ final class PaystackHookController
                 'headers' => ['ip' => $request->ip(), 'user_agent' => mb_substr((string) $request->userAgent(), 0, 120)],
                 'status' => $valid ? 'received' : 'ignored', 'received_at' => now(),
             ]);
-        } catch (QueryException $e) {
-            if (($e->errorInfo[1] ?? null) === 1062) {
-                return response('', 200);   // already stored: acknowledge so the provider stops retrying
-            }
-            throw $e;
+        } catch (UniqueConstraintViolationException) {
+            // Already stored: acknowledge so the provider stops retrying. Works on MySQL and SQLite alike.
+            return response('', 200);
         }
         if (! $valid) {
             return response('', 401);

@@ -56,3 +56,15 @@
 ## H. Provider outage
 
 Pay page shows "temporarily unavailable" for that method. Existing payments stay pending. Resume with reconcile once the provider is back.
+
+## I. Till statement day
+
+1. Ask the merchant for an auditor-level export from the M-PESA portal (never their login or codes). Save it on your machine.
+2. `php artisan till:import <pcn_...> ~/Downloads/statement.csv --user=<your user id>`. A file that cannot be read says why and what it saw.
+3. `php artisan till:review <pcn_...>` lists three things: statement rows nobody claimed (with the payments that could fit), claims still waiting for a row, and payments under review.
+4. For each unclaimed row:
+   - It is a real payment for a request: `php artisan till:match <row id> <pay_...> --user=<id> --reason="..."`. The amounts must be identical.
+   - It is something else (a cash sale, a refund): `php artisan till:ignore <row id> --user=<id> --reason="..."`.
+5. For each payment under review, look at why (`payment_events`), then `php artisan payments:resolve <pay_...> succeeded|failed|cancelled --user=<id> --reason="..."`. Succeeding needs an attempt with evidence.
+6. A `till_reversal_detected` event on a succeeded payment means Safaricom reversed it. Tell the merchant. Payhub never undoes a settled payment on its own.
+7. Claims still waiting after the statement period: ask the payer to check the code, or cancel the payment request.

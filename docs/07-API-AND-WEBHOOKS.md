@@ -20,6 +20,7 @@ Pay page and public routes (no API key):
 | POST | `/pay/{payment_public_id}/stk` | Request an STK prompt |
 | POST | `/pay/{payment_public_id}/claim` | Submit a Till receipt code |
 | POST | `/pay/{payment_public_id}/checkout` | Start Paystack hosted checkout, then redirect (303) to Paystack |
+| POST | `/pay/{payment_public_id}/stk` | Send an M-PESA prompt to the payer's phone (Daraja connections), then redirect to the return page |
 | GET | `/pay/{payment_public_id}/return` | Where Paystack sends the payer back. Ignores the query string and asks Paystack instead |
 | GET | `/pay/{payment_public_id}/status` | JSON status for page polling |
 
@@ -28,7 +29,7 @@ Provider hooks:
 | Method | Path |
 |---|---|
 | POST | `/hooks/paystack/{connection_public_id}` |
-| POST | `/hooks/daraja/{connection_public_id}/{callback_token}/stk` |
+| POST | `/hooks/daraja/{connection_public_id}/{callback_token}/stk` (always answers `{"ResultCode":0,"ResultDesc":"Accepted"}`) |
 
 ### Create payment request
 

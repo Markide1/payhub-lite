@@ -123,6 +123,16 @@ Merchant API routes go in `routes/api.php` (served under `/api`, so `/api/v1/pay
 
 The `api` middleware group has no CSRF and no session. Keep the pay page (`/pay/...`) in `routes/web.php` so it has CSRF and sessions.
 
+## 7c. Applying a milestone zip
+
+Use the script instead of copying by hand. It also clears Laravel's compiled caches, which matters: `cp -a` keeps each file's old timestamp, so Laravel can keep serving a stale compiled Blade view and your template changes seem to have no effect.
+
+```bash
+scripts/apply-bundle.sh ~/Downloads/payhub-lite-m5.zip
+```
+
+It copies the files, clears caches, runs any `apply-*.py` helper from the bundle, then runs Pint, PHPStan and the tests and prints one PASS or FAIL line for each. It never commits. If you copy by hand, run `php artisan optimize:clear` afterwards.
+
 ## 8. Run it every day
 
 Terminal layout:
