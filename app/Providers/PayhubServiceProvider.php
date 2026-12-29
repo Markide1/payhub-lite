@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Accounts\Notifications\PayhubResetPassword;
+use App\Accounts\Notifications\PayhubVerifyEmail;
 use App\Payments\Events\PaymentStatusChanged;
 use App\Payments\Services\PhoneHasher;
 use App\Webhooks\Outbound\RecordWebhookOutbox;
 use App\Webhooks\Outbound\UrlGuard;
+use Filament\Auth\Notifications\ResetPassword as FilamentResetPassword;
+use Filament\Auth\Notifications\VerifyEmail as FilamentVerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
@@ -23,6 +27,9 @@ final class PayhubServiceProvider extends ServiceProvider
         // Resolved lazily, so a missing key only fails when a phone number is actually hashed.
         $this->app->bind(PhoneHasher::class, fn () => new PhoneHasher((string) config('payhub.phone_hash_key')));
         $this->app->singleton(UrlGuard::class, fn () => new UrlGuard);
+        // Filament sends these through the container: our versions carry Payhub's wording and templates.
+        $this->app->bind(FilamentResetPassword::class, PayhubResetPassword::class);
+        $this->app->bind(FilamentVerifyEmail::class, PayhubVerifyEmail::class);
     }
 
     public function boot(): void

@@ -2,7 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Accounts\Notifications\PayhubEmailCode;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -27,9 +29,14 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->passwordReset()
+            ->emailVerification()
             ->profile()
-            // Two-factor login with an authenticator app. Required in production (PAYHUB_REQUIRE_MFA overrides).
-            ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: (bool) config('payhub.require_mfa'))
+            // Two-factor login: an authenticator app, or a code by email. Required in production (PAYHUB_REQUIRE_MFA overrides).
+            ->multiFactorAuthentication([
+                AppAuthentication::make()->recoverable(),
+                EmailAuthentication::make()->codeNotification(PayhubEmailCode::class),
+            ], isRequired: (bool) config('payhub.require_mfa'))
             ->brandName('payhub-lite')
             ->favicon('favicon.ico')
             ->sidebarCollapsibleOnDesktop()

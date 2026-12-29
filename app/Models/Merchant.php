@@ -39,6 +39,12 @@ class Merchant extends Model
         return $this->hasMany(ProviderConnection::class);
     }
 
+    /** @return HasMany<User, $this> */
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class);
+    }
+
     /** @return HasMany<ApiKey, $this> */
     public function apiKeys(): HasMany
     {

@@ -1,6 +1,13 @@
 <?php
 
 return [
+    // The first operator, created by `php artisan db:seed`. Blank password = generated and printed once.
+    'operator' => [
+        'email' => env('PAYHUB_OPERATOR_EMAIL', 'operator@payhub.test'),
+        'name' => env('PAYHUB_OPERATOR_NAME', 'Operator'),
+        'password' => env('PAYHUB_OPERATOR_PASSWORD'),
+    ],
+
     // Operators must set up an authenticator app before they can use the admin panel.
     'require_mfa' => (bool) env('PAYHUB_REQUIRE_MFA', env('APP_ENV') === 'production'),
 

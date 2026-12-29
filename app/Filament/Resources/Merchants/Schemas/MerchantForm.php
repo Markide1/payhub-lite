@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Merchants\Schemas;
 
+use App\Models\User;
 use App\Payments\Enums\MerchantStatus;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
@@ -11,6 +12,12 @@ use Filament\Schemas\Schema;
 
 class MerchantForm
 {
+    /** Status and return hosts are the Payhub team's decisions. A merchant user cannot change them. */
+    private static function isOperator(): bool
+    {
+        return auth()->user() instanceof User && auth()->user()->isOperator();
+    }
+
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
@@ -25,6 +32,8 @@ class MerchantForm
                         ->required()
                         ->maxLength(190),
                     Select::make('status')
+                        ->visible(fn (): bool => self::isOperator())
+                        ->dehydrated(fn (): bool => self::isOperator())
                         ->options(MerchantStatus::class)
                         ->required()
                         ->default(MerchantStatus::Active->value)
@@ -34,6 +43,8 @@ class MerchantForm
             Section::make('Hosted pages')
                 ->schema([
                     TagsInput::make('allowed_return_hosts')
+                        ->visible(fn (): bool => self::isOperator())
+                        ->dehydrated(fn (): bool => self::isOperator())
                         ->label('Return hosts')
                         ->placeholder('shop.example.com')
                         ->helperText('Hosts a payment may send the payer back to. Type a host and press Enter. HTTPS only.')

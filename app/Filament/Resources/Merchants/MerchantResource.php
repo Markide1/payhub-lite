@@ -11,11 +11,13 @@ use App\Filament\Resources\Merchants\RelationManagers\TillRowsRelationManager;
 use App\Filament\Resources\Merchants\Schemas\MerchantForm;
 use App\Filament\Resources\Merchants\Tables\MerchantsTable;
 use App\Models\Merchant;
+use App\Models\User;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class MerchantResource extends Resource
 {
@@ -33,6 +35,24 @@ class MerchantResource extends Resource
     public static function table(Table $table): Table
     {
         return MerchantsTable::configure($table);
+    }
+
+    /** Operators see every merchant. A merchant user sees only their own. */
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+        $user = auth()->user();
+        if ($user instanceof User && ! $user->isOperator()) {
+            $query->whereKey($user->merchant_id);
+        }
+
+        return $query;
+    }
+
+    /** Only the Payhub team creates merchants. A merchant gets its account from an invitation. */
+    public static function canCreate(): bool
+    {
+        return auth()->user() instanceof User && auth()->user()->isOperator();
     }
 
     public static function getRelations(): array
