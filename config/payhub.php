@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Operators must set up an authenticator app before they can use the admin panel.
+    'require_mfa' => (bool) env('PAYHUB_REQUIRE_MFA', env('APP_ENV') === 'production'),
+
     'live_mode_enabled' => env('PAYHUB_LIVE_MODE_ENABLED', false),
     'display_timezone' => env('PAYHUB_DISPLAY_TIMEZONE', 'Africa/Nairobi'),
     'payment_ttl_minutes' => (int) env('PAYHUB_PAYMENT_TTL_MINUTES', 30),

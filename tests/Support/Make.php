@@ -7,6 +7,7 @@ use App\Models\Merchant;
 use App\Models\Payment;
 use App\Models\PaymentAttempt;
 use App\Models\ProviderConnection;
+use App\Models\User;
 use App\Models\WebhookEndpoint;
 use App\Payments\Data\TransitionContext;
 use App\Payments\Enums\AttemptStatus;
@@ -85,5 +86,10 @@ final class Make
             'merchant_id' => $m->id, 'mode' => Mode::Test, 'url' => 'https://hooks.example.test/payhub',
             'secret' => 'whsec_test_secret', 'enabled' => true,
         ]);
+    }
+
+    public static function user(): User
+    {
+        return User::factory()->create();
     }
 }

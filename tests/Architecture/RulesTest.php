@@ -38,7 +38,9 @@ it('writes payment status only inside StateMachine', function () {
     ];
     $offenders = [];
     foreach (phpFiles(base_path('app')) as $file) {
-        if (str_ends_with($file, 'Payments/Services/StateMachine.php')) {
+        // Only files that work with payments. Connections, endpoints and API keys have their own "status" field.
+        if (str_ends_with($file, 'Payments/Services/StateMachine.php') || str_contains($file, '/Models/')
+            || ! preg_match('/\bPayment::|App\\\\Models\\\\Payment;|Payment\\$|\\$payment\\b/', file_get_contents($file))) {
             continue;
         }
         $code = file_get_contents($file);

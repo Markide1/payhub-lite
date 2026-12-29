@@ -11,6 +11,7 @@ use App\Models\ProviderConnection;
 use App\Payments\Data\CreatePaymentData;
 use App\Payments\Data\CreatePaymentResult;
 use App\Payments\Enums\ActorType;
+use App\Payments\Enums\MerchantStatus;
 use App\Payments\Enums\Mode;
 use App\Payments\Enums\Provider;
 use App\Payments\Exceptions\RuleViolation;
@@ -46,7 +47,7 @@ final class CreatePayment
 
     private function guard(Merchant $merchant, Mode $mode, CreatePaymentData $d): ProviderConnection
     {
-        if ($merchant->status !== 'active') {
+        if ($merchant->status !== MerchantStatus::Active) {
             throw new RuleViolation('merchant_suspended', 'This merchant is suspended.', 403);
         }
         if ($mode === Mode::Live && ! config('payhub.live_mode_enabled')) {

@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Http\Api\ApiResponder;
 use App\Models\ApiKey;
+use App\Payments\Enums\MerchantStatus;
 use App\Payments\Services\ApiKeyGenerator;
 use Closure;
 use Illuminate\Http\Request;
@@ -27,7 +28,7 @@ final class AuthenticateApiKey
         if ($key === null || ! $key->isActive()) {
             return ApiResponder::error('unauthenticated', 'Missing, invalid or revoked API key.', 401, [], ['WWW-Authenticate' => 'Bearer']);
         }
-        if ($key->merchant->status !== 'active') {
+        if ($key->merchant->status !== MerchantStatus::Active) {
             return ApiResponder::error('forbidden', 'This merchant is suspended.', 403);
         }
         if ($key->scopes !== null && ! in_array($scope, $key->scopes, true)) {

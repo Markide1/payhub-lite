@@ -42,6 +42,13 @@ final class DarajaClient
         );
     }
 
+    /** Forces a fresh token request. Throws ProviderUnavailable when Daraja does not accept the key and secret. */
+    public function checkCredentials(): void
+    {
+        Cache::forget($this->cacheKey);
+        $this->token();
+    }
+
     /**
      * @param  array<string, mixed>  $body
      * @return array{http: int, json: array<string, mixed>}
