@@ -1,6 +1,10 @@
 <?php
 
 return [
+    // How Payhub names itself in emails, whatever APP_NAME says.
+    'brand' => env('PAYHUB_BRAND_NAME', 'payhub-lite'),
+    'support_email' => env('PAYHUB_SUPPORT_EMAIL', 'support@payhub.test'),
+
     // The first operator, created by `php artisan db:seed`. Blank password = generated and printed once.
     'operator' => [
         'email' => env('PAYHUB_OPERATOR_EMAIL', 'operator@payhub.test'),

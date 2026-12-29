@@ -1,7 +1,7 @@
 @component('mail::message')
-# You're invited to {{ config('app.name') }}
+# You're invited to {{ config('payhub.brand') }}
 
-You have been invited to manage **{{ $merchantName }}** on {{ config('app.name') }}.
+You have been invited to manage **{{ $merchantName }}** on {{ config('payhub.brand') }}.
 
 Create your account with the button below. You will choose your name and a password. The link works once and expires in {{ $hours }} hours.
 
@@ -12,5 +12,5 @@ Create my account
 If you were not expecting this invitation, you can ignore this email.
 
 Thanks,<br>
-{{ config('app.name') }}
+{{ config('payhub.brand') }}
 @endcomponent

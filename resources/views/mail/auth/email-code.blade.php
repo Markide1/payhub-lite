@@ -1,7 +1,7 @@
 @component('mail::message')
 # Your sign-in code
 
-Use this code to finish signing in to {{ config('app.name') }}:
+Use this code to finish signing in to {{ config('payhub.brand') }}:
 
 @component('mail::panel')
 ## {{ $code }}
@@ -12,5 +12,5 @@ The code expires in {{ $minutes }} minutes. Never share it with anyone. We will 
 If you did not try to sign in, change your password straight away.
 
 Thanks,<br>
-{{ config('app.name') }}
+{{ config('payhub.brand') }}
 @endcomponent

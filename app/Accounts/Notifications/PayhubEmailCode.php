@@ -11,7 +11,7 @@ class PayhubEmailCode extends VerifyEmailAuthentication
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Your sign-in code for '.config('app.name'))
+            ->subject('Your sign-in code for '.config('payhub.brand'))
             ->markdown('mail.auth.email-code', [
                 'code' => $this->code,
                 'minutes' => $this->codeExpiryMinutes,

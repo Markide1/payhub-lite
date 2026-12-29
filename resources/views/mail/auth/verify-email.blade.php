@@ -3,7 +3,7 @@
 
 Hello {{ $name }},
 
-Please confirm that this address belongs to you, so we can keep your {{ config('app.name') }} account secure.
+Please confirm that this address belongs to you, so we can keep your {{ config('payhub.brand') }} account secure.
 
 @component('mail::button', ['url' => $url])
 Confirm email
@@ -12,5 +12,5 @@ Confirm email
 If you did not create an account, you can ignore this email.
 
 Thanks,<br>
-{{ config('app.name') }}
+{{ config('payhub.brand') }}
 @endcomponent

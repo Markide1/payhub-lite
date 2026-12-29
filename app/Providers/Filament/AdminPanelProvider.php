@@ -3,16 +3,20 @@
 namespace App\Providers\Filament;
 
 use App\Accounts\Notifications\PayhubEmailCode;
+use App\Filament\Pages\Auth\EditAccount;
+use App\Filament\Pages\DeleteAccount;
+use App\Filament\Pages\Home;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
+use Filament\Navigation\MenuItem;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -31,7 +35,10 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->passwordReset()
             ->emailVerification()
-            ->profile()
+            ->profile(EditAccount::class)
+            ->userMenuItems([
+                MenuItem::make()->label('Delete my account')->url(fn (): string => DeleteAccount::getUrl())->icon(Heroicon::OutlinedTrash),
+            ])
             // Two-factor login: an authenticator app, or a code by email. Required in production (PAYHUB_REQUIRE_MFA overrides).
             ->multiFactorAuthentication([
                 AppAuthentication::make()->recoverable(),
@@ -44,9 +51,9 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::Blue,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
-            ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
-                Dashboard::class,
+                Home::class,
+                DeleteAccount::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([

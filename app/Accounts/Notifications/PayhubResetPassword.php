@@ -11,7 +11,7 @@ class PayhubResetPassword extends FilamentResetPassword
     public function toMail($notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Reset your '.config('app.name').' password')
+            ->subject('Reset your '.config('payhub.brand').' password')
             ->markdown('mail.auth.reset-password', [
                 'name' => (string) ($notifiable->name ?? ''),
                 'url' => $this->url,

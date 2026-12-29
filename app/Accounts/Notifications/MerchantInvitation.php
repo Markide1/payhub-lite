@@ -26,7 +26,7 @@ class MerchantInvitation extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('You are invited to '.config('app.name'))
+            ->subject('You are invited to '.config('payhub.brand'))
             ->markdown('mail.accounts.invitation', [
                 'merchantName' => $this->merchantName,
                 'url' => $this->url,
