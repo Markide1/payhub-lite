@@ -5,6 +5,9 @@ namespace App\Filament\Resources\Merchants;
 use App\Filament\Resources\Merchants\Pages\CreateMerchant;
 use App\Filament\Resources\Merchants\Pages\EditMerchant;
 use App\Filament\Resources\Merchants\Pages\ListMerchants;
+use App\Filament\Resources\Merchants\RelationManagers\ApiKeysRelationManager;
+use App\Filament\Resources\Merchants\RelationManagers\ConnectionsRelationManager;
+use App\Filament\Resources\Merchants\RelationManagers\TillRowsRelationManager;
 use App\Filament\Resources\Merchants\Schemas\MerchantForm;
 use App\Filament\Resources\Merchants\Tables\MerchantsTable;
 use App\Models\Merchant;
@@ -35,7 +38,9 @@ class MerchantResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            ConnectionsRelationManager::class,
+            ApiKeysRelationManager::class,
+            TillRowsRelationManager::class,
         ];
     }
 

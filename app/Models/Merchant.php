@@ -8,6 +8,7 @@ use App\Models\Concerns\HasPublicId;
 use App\Payments\Enums\MerchantStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 /**
  * @property list<string>|null $allowed_return_hosts
@@ -36,6 +37,22 @@ class Merchant extends Model
     public function connections(): HasMany
     {
         return $this->hasMany(ProviderConnection::class);
+    }
+
+    /** @return HasMany<ApiKey, $this> */
+    public function apiKeys(): HasMany
+    {
+        return $this->hasMany(ApiKey::class);
+    }
+
+    /**
+     * Statement rows of this merchant, reached through its connections.
+     *
+     * @return HasManyThrough<TillTransaction, ProviderConnection, $this>
+     */
+    public function tillTransactions(): HasManyThrough
+    {
+        return $this->hasManyThrough(TillTransaction::class, ProviderConnection::class, 'merchant_id', 'provider_connection_id');
     }
 
     /** @return HasMany<Payment, $this> */
