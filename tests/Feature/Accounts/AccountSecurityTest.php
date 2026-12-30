@@ -13,7 +13,7 @@ use Livewire\Livewire;
 uses(RefreshDatabase::class);
 
 it('sends the password reset with Payhub wording', function () {
-    config(['app.name' => 'payhub-lite']);
+    config(['payhub.brand' => 'payhub-lite']);
     $user = User::factory()->create(['email' => 'ops@payhub.test']);
     Notification::fake();
 

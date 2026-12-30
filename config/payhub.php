@@ -3,6 +3,8 @@
 return [
     // How Payhub names itself in emails, whatever APP_NAME says.
     'brand' => env('PAYHUB_BRAND_NAME', 'payhub-lite'),
+    // Where the homepage's 3D planet and its textures are loaded from. Host your own copies in production.
+    'home_assets_url' => env('PAYHUB_HOME_ASSETS_URL', 'https://api.getlayers.ai/storage/v1/object/public/public/assets/ascend-d9857ad1f2'),
     'support_email' => env('PAYHUB_SUPPORT_EMAIL', 'support@payhub.test'),
 
     // The first operator, created by `php artisan db:seed`. Blank password = generated and printed once.
