@@ -45,10 +45,3 @@ it('offers a code by email as a second factor, sent with Payhub wording', functi
     expect($mail->subject)->toContain('sign-in code');
     expect($mail->viewData['code'])->toBe('123456');
 });
-
-it('does not offer passkeys, which this Filament version does not ship', function () {
-    foreach (Filament::getPanel('admin')->getMultiFactorAuthenticationProviders() as $provider) {
-        expect(class_basename($provider))->not->toContain('WebAuthn');
-        expect(class_basename($provider))->not->toContain('Passkey');
-    }
-});

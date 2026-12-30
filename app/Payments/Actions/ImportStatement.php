@@ -44,6 +44,7 @@ final class ImportStatement
         if (count($parsed->rows) > (int) config('payhub.till.max_statement_rows')) {
             throw new RuleViolation('statement_too_large', 'The statement has more rows than allowed.', 422);
         }
+        $this->clearEmptyAttempt($connection, $sha);
         try {
             $import = TillStatementImport::create([
                 'provider_connection_id' => $connection->id, 'file_sha256' => $sha, 'original_name' => mb_substr(basename($path), 0, 190),
@@ -51,7 +52,9 @@ final class ImportStatement
                 'rows_total' => count($parsed->rows), 'status' => 'pending',
             ]);
         } catch (UniqueConstraintViolationException) {
-            throw new RuleViolation('duplicate_statement', 'This exact file was already imported.', 409);
+            $earlier = TillStatementImport::query()->where('provider_connection_id', $connection->id)->where('file_sha256', $sha)->first();
+            $when = $earlier?->created_at?->setTimezone((string) config('payhub.till.timezone'))->format('j M Y, H:i') ?? 'earlier';
+            throw new RuleViolation('duplicate_statement', "This exact file was already imported on {$when}. Nothing was changed.", 409);
         }
         Storage::disk('local')->put($import->storage_path, $content);
         $new = $this->store($import, $connection, $parsed->rows);
@@ -116,5 +119,15 @@ final class ImportStatement
                 PaymentEvent::create(['payment_id' => $paymentId, 'type' => 'till_reversal_detected', 'actor_type' => ActorType::System, 'data' => ['receipt' => $r->linkedReceipt, 'reversal_receipt' => $r->receipt]]);
             }
         }
+    }
+
+    /** A record with no rows was left by an earlier attempt that read nothing. It must not block the file forever. */
+    private function clearEmptyAttempt(ProviderConnection $connection, string $sha): void
+    {
+        TillStatementImport::query()
+            ->where('provider_connection_id', $connection->id)
+            ->where('file_sha256', $sha)
+            ->where('rows_total', 0)
+            ->delete();
     }
 }

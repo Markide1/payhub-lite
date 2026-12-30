@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Payments\Gateways\TillManual;
 
 use App\Payments\Services\Money;
-use App\Payments\Services\MpesaReceipt;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
@@ -28,8 +27,14 @@ final class StatementParser
         $skipped = 0;
         foreach (array_slice($table, $headerAt + 1, null, true) as $n => $cells) {
             $receipt = strtoupper(trim(self::cell($cells, $cols, 'receipt')));
-            if (MpesaReceipt::normalize($receipt) === null) {
-                continue;   // blank lines, totals and anything else that is not a transaction
+            // Blank lines, and summary lines such as "Total": a real receipt code never has a space in it.
+            if ($receipt === '' || str_contains($receipt, ' ') || in_array($receipt, ['TOTAL', 'TOTALS', 'BALANCE'], true)) {
+                continue;
+            }
+            if (preg_match('/^[A-Z0-9]{6,20}$/', $receipt) !== 1) {
+                $errors[] = 'Row '.($n + 1).": receipt '{$receipt}' is not a receipt code";
+
+                continue;
             }
             try {
                 $row = self::row($cells, $cols, $receipt, $timezone);
@@ -39,6 +44,10 @@ final class StatementParser
                 continue;
             }
             $row === null ? $skipped++ : $rows[] = $row;
+        }
+
+        if ($rows === [] && $errors === []) {
+            throw new StatementFormatException('The file has a header, but no transaction rows were found in it.');
         }
 
         return new ParsedStatement($rows, $errors, $skipped);
@@ -67,10 +76,27 @@ final class StatementParser
         [$phone, $masked] = PartyInfo::phones($party);
 
         return new StatementRow(
-            $receipt, $amount, self::time(self::cell($cells, $cols, 'time'), $timezone), $phone, $masked,
+            $receipt, $amount, self::time(self::moment($cells, $cols), $timezone), $phone, $masked,
             PartyInfo::name($party), $reversal, $linked === '' ? null : strtoupper($linked),
             ['receipt' => $receipt, 'details' => $details, 'status' => $status, 'party' => PartyInfo::redact($party), 'linked' => strtoupper($linked)],
         );
+    }
+
+    /**
+     * "Completion time" holds a date and a clock. Some exports split them: "Transaction Date" plus "Time".
+     *
+     * @param  list<string>  $cells
+     * @param  array<string, int>  $cols
+     */
+    private static function moment(array $cells, array $cols): string
+    {
+        $date = self::cell($cells, $cols, 'date');
+        $time = self::cell($cells, $cols, 'time');
+        if ($date !== '' && $time !== '' && strlen($time) <= 8) {
+            return trim($date).' '.trim($time);
+        }
+
+        return $time !== '' ? $time : $date;
     }
 
     /**

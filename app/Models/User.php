@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Passkeys\Contracts\PasskeyUser;
+use Laravel\Passkeys\PasskeyAuthenticatable;
 use SensitiveParameter;
 
 /**
@@ -31,10 +33,10 @@ use SensitiveParameter;
  */
 #[Fillable(['name', 'email', 'password', 'role', 'merchant_id'])]
 #[Hidden(['password', 'remember_token', 'app_authentication_secret', 'app_authentication_recovery_codes'])]
-class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasEmailAuthentication, MustVerifyEmailContract
+class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasEmailAuthentication, MustVerifyEmailContract, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, InteractsWithEmailAuthentication, MustVerifyEmail, Notifiable;
+    use HasFactory, InteractsWithEmailAuthentication, MustVerifyEmail, Notifiable, PasskeyAuthenticatable;
 
     /** A user is an operator unless they are explicitly made a merchant user. */
     protected $attributes = ['role' => 'operator'];

@@ -1,49 +1,36 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex">
-    <title>Create your account · {{ config('app.name') }}</title>
-    <style>
-        body { font-family: system-ui, sans-serif; background: #f5f6f8; margin: 0; color: #1c2430; }
-        main { max-width: 26rem; margin: 3rem auto; background: #fff; padding: 2rem; border-radius: .75rem; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
-        h1 { font-size: 1.25rem; margin: 0 0 .5rem; }
-        label { display: block; margin: 1rem 0 .25rem; font-size: .9rem; }
-        input { width: 100%; box-sizing: border-box; padding: .65rem; font-size: 1rem; border: 1px solid #c9ced6; border-radius: .4rem; }
-        button { width: 100%; margin-top: 1.25rem; padding: .8rem; font-size: 1rem; font-weight: 600; color: #fff; background: #1d4ed8; border: 0; border-radius: .5rem; cursor: pointer; }
-        .error { background: #fdecec; padding: .75rem 1rem; border-radius: .5rem; margin: 1rem 0; }
-        small { color: #667; }
-    </style>
-</head>
-<body>
-<main>
-@if ($valid)
-    <h1>Create your account</h1>
-    <p>You have been invited to manage <strong>{{ $merchant }}</strong> as <strong>{{ $email }}</strong>.</p>
+@extends('site.layout')
 
-    @if ($errors->any())
-        <div class="error" role="alert">{{ $errors->first() }}</div>
-    @endif
+@section('title', 'Create your account')
 
-    <form method="post" action="{{ route('invitations.accept', ['token' => $token]) }}">
-        @csrf
-        <label for="name">Your name</label>
-        <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="name" required maxlength="120">
+@section('content')
+<section>
+    <div class="wrap" style="max-width:460px">
+        @if ($valid)
+            <h1 style="font-size:1.6rem">Create your account</h1>
+            <p>You have been invited to manage <strong>{{ $merchant }}</strong> as <strong>{{ $email }}</strong>.</p>
 
-        <label for="password">Choose a password</label>
-        <input id="password" name="password" type="password" autocomplete="new-password" required>
+            @if ($errors->any())
+                <p class="note" role="alert">{{ $errors->first() }}</p>
+            @endif
 
-        <label for="password_confirmation">Repeat the password</label>
-        <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
+            <form method="post" action="{{ route('invitations.accept', ['token' => $token]) }}">
+                @csrf
+                <p><label for="name"><strong>Your name</strong></label><br>
+                <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="name" required maxlength="120" style="width:100%;padding:.65rem;font-size:1rem;border:1px solid #c9ced6;border-radius:.4rem"></p>
 
-        <button type="submit">Create account</button>
-    </form>
-    <p><small>The link works once. After this you sign in with your email and password, and you will be asked to confirm your email.</small></p>
-@else
-    <h1>This invitation is not valid</h1>
-    <p>It may have been used already, or it has expired. Ask the person who invited you to send a new one.</p>
-@endif
-</main>
-</body>
-</html>
+                <p><label for="password"><strong>Choose a password</strong></label><br>
+                <input id="password" name="password" type="password" autocomplete="new-password" required style="width:100%;padding:.65rem;font-size:1rem;border:1px solid #c9ced6;border-radius:.4rem"></p>
+
+                <p><label for="password_confirmation"><strong>Repeat the password</strong></label><br>
+                <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required style="width:100%;padding:.65rem;font-size:1rem;border:1px solid #c9ced6;border-radius:.4rem"></p>
+
+                <p><button class="button" type="submit" style="width:100%">Create account</button></p>
+            </form>
+            <p style="font-size:.9rem;color:var(--muted)">The link works once. After this you sign in with your email and password, and confirm your email address.</p>
+        @else
+            <h1 style="font-size:1.6rem">This invitation is not valid</h1>
+            <p>It may have been used already, or it has expired. Ask the person who invited you to send a new one.</p>
+        @endif
+    </div>
+</section>
+@endsection

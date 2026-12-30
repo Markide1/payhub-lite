@@ -1,0 +1,11 @@
+Receipt,Transaction Date,Time,Transaction Type,Transaction Details,Sender / Customer Reference,Phone Number (masked),Amount,Money In (KES),Money Out (KES),Transaction Status,Running Balance (KES)
+TXN900001,2026-11-25,07:42:15,Buy Goods Received,Till Sale - Morning Espresso & Croissant,CUST-1041,254712***418,1450.00,1450.00,0.00,Completed,125000.00
+TXN900002,2026-11-25,08:05:49,Buy Goods Received,Till Sale - Breakfast Combo & Latte,CUST-1042,254722***893,2300.00,2300.00,0.00,Completed,127300.00
+TXN900003,2026-11-25,08:19:11,Buy Goods Received,Till Sale - Cold Brew & Bagel,CUST-1043,254110***204,1180.00,1180.00,0.00,Completed,128480.00
+TXN900004,2026-11-25,08:44:02,Buy Goods Received,Till Sale - Filter Coffee 250g Bag,CUST-1044,254701***657,1650.00,1650.00,0.00,Completed,130130.00
+TXN900005,2026-11-25,09:12:38,PayBill Out,KPLC Prepaid Meter Top-up - Shop A,INV-2026-081,N/A,-4500.00,0.00,4500.00,Completed,125630.00
+TXN900006,2026-11-25,09:35:20,Buy Goods Received,Till Sale - Cappuccino & Muffin,CUST-1045,254798***312,920.00,920.00,0.00,Completed,126550.00
+TXN900007,2026-11-25,10:08:54,Buy Goods Received,Till Sale - Office Coffee Box x4,CORP-209,254720***119,6400.00,6400.00,0.00,Completed,132950.00
+TXN900008,2026-11-25,10:41:17,Buy Goods Received,Till Sale - Matcha Latte & Sandwich,CUST-1046,254114***782,1540.00,1540.00,0.00,Completed,134490.00
+TXN900009,2026-11-25,11:23:06,Till to Bank,Scheduled Sweep - KCB Business Account,SWEEP-20261125-01,N/A,-50000.00,0.00,50000.00,Completed,84490.00
+TXN900010,2026-11-25,12:04:45,Buy Goods Received,Till Sale - Lunch Bowl & Iced Tea,CUST-1047,254715***905,1890.00,1890.00,0.00,Completed,86380.00
